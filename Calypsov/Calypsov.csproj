@@ -42,6 +42,14 @@
 	  </None>
 	</ItemGroup>
 
+	<!-- Issue #1: a single-file publish never copies AppIcon\app.ico next to the exe (the loose
+	     AppIcon\** copy above skips it, and declaring it as Content does not help), so the installed
+	     Windows app crashed at start with "Icon file ... does not exist". Program.cs needs the real file
+	     for the window icon, so put it into the publish folder explicitly. -->
+	<Target Name="CopyWindowIconToPublishFolder" AfterTargets="Publish">
+	  <Copy SourceFiles="AppIcon\app.ico" DestinationFolder="$(PublishDir)AppIcon" />
+	</Target>
+
 	<ItemGroup>
 	  <Folder Include="Helpers/" />
 	</ItemGroup>

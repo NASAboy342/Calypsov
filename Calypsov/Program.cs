@@ -96,11 +96,6 @@ class Program
         // so the dialog endpoints can be mapped against this window first.
         var window = new PhotinoWindow()
             .SetTitle(windowTitle)
-            // Window/taskbar icon (Windows + Linux; no-op on macOS, which instead
-            // gets its Dock icon from AppIcon/app.icns once the app is bundled as a .app).
-            // Resolved against the executable's own directory rather than the process's
-            // working directory, since a packaged .app is not launched from its own folder.
-            .SetIconFile(Path.Combine(AppContext.BaseDirectory, "AppIcon", "app.ico"))
             // Resize to a percentage of the main monitor work area
             //.Resize(50, 50, "%")
             .SetUseOsDefaultSize(false)
@@ -140,6 +135,18 @@ class Program
                 // "window.external.receiveMessage(callback: Function)"
                 window.SendWebMessage(response);
             });
+
+        // Window/taskbar icon (Windows + Linux; no-op on macOS, which instead
+        // gets its Dock icon from AppIcon/app.icns once the app is bundled as a .app).
+        // Resolved against the executable's own directory rather than the process's
+        // working directory, since a packaged .app is not launched from its own folder.
+        // Only set when the file exists: SetIconFile throws for a missing file, and a missing
+        // icon must never stop the app from opening (issue #1).
+        var iconFilePath = Path.Combine(AppContext.BaseDirectory, "AppIcon", "app.ico");
+        if (File.Exists(iconFilePath))
+        {
+            window.SetIconFile(iconFilePath);
+        }
 
         app.MapDialogEndpoints(window);
 

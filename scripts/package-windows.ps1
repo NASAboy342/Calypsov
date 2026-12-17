@@ -51,6 +51,13 @@ try {
     Pop-Location
 }
 
+# The installer packs whatever is in the publish folder, and the app refuses to be useful without
+# its window icon next to the exe (issue #1) - fail here instead of shipping a broken installer.
+$PublishedIcon = Join-Path $AppProjectDir "bin/Release/net8.0/$Rid/publish/AppIcon/app.ico"
+if (-not (Test-Path $PublishedIcon)) {
+    throw "AppIcon/app.ico is missing from the publish folder ($PublishedIcon); the installed app would not start."
+}
+
 Write-Host "==> Building installer with Inno Setup"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
