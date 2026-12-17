@@ -80,14 +80,13 @@ In debug builds, the app's native window loads the Vite dev server directly, so 
 # Backend unit tests (temp folders only)
 dotnet test Calypsov.Test
 
-# UI tests: run the backend and the dev server on THROWAWAY data, never on your real settings
-mkdir -p /tmp/calypsov-test/Downloads /tmp/calypsov-test/data
-HOME=/tmp/calypsov-test CALYPSOV_DATA_FOLDER=/tmp/calypsov-test/data dotnet run --project Calypsov   # terminal 1
-cd Calypsov/UserInterface && npm run dev                                                              # terminal 2
-CALYPSOV_TEST_HOME=/tmp/calypsov-test npx playwright test                                             # terminal 3
+# UI tests (Playwright): one command. It starts a backend on THROWAWAY data (temp HOME +
+# CALYPSOV_DATA_FOLDER, never your real settings or Downloads) and Vite, runs the tests and stops
+# only what it started. Port 8000 must be free; a Vite already on 5173 is reused and left running.
+cd Calypsov/UserInterface && npm run test:e2e
 ```
 
-The UI tests protect and restore files, so they abort unless the backend's settings are fresh.
+The UI tests protect and restore files, so they refuse to run unless the backend's settings are fresh. Run directly with `npx playwright test` they just skip.
 
 ### Project structure
 
