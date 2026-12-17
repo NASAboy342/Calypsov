@@ -559,7 +559,7 @@ async function handleBrowse() {
 
       <SettingsSection
         title="Downloads Folder"
-        description="macOS doesn't let the app remove the Downloads folder itself, but it can protect everything inside it."
+        description="macOS doesn't let the app remove the Downloads folder itself, but it can protect everything inside it. Saved separately for each protection profile."
         storage-key="downloads-folder"
       >
         <div class="flex items-start justify-between gap-4">

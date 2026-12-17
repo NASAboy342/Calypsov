@@ -7,6 +7,7 @@ export interface ProtectionProfile {
   color: string
   icon: string
   isEncrypted: boolean
+  isIncludeDownloadsContents: boolean
   encryptionTargets: EncryptionTarget[]
   browserProfileSelections: Record<string, string | null>
 }

@@ -11,6 +11,7 @@ import {
 import { useEncryptionStore } from '@/stores/encryption'
 import { useTargetsStore } from '@/stores/targets'
 import { useBrowserProfilesStore } from '@/stores/browserProfiles'
+import { useDownloadsSettingStore } from '@/stores/downloadsSetting'
 import { BrowserType } from '@/services/browsersApi'
 
 export type { ProtectionProfile }
@@ -45,7 +46,7 @@ export const useProfilesStore = defineStore('profiles', () => {
 
   /**
    * Re-fetches everything whose data is scoped to the current protection profile — targets,
-   * browser-profile selections, and encryption status (IsEncrypted now lives on the profile, not
+   * browser-profile selections, the Downloads setting, and encryption status (IsEncrypted now lives on the profile, not
    * globally) — so switching the active profile never leaves stale data from the previous one
    * showing on the Settings/Home pages.
    */
@@ -53,8 +54,10 @@ export const useProfilesStore = defineStore('profiles', () => {
     const encryption = useEncryptionStore()
     const targets = useTargetsStore()
     const browserProfiles = useBrowserProfilesStore()
+    const downloadsSetting = useDownloadsSettingStore()
     await Promise.all([
       encryption.fetchStatus(),
+      downloadsSetting.fetchDownloadsSetting(),
       targets.fetchTargets(),
       browserProfiles.fetchProfiles(BrowserType.Edge),
       browserProfiles.fetchProfiles(BrowserType.Chrome),

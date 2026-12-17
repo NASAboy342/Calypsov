@@ -20,6 +20,10 @@ public class ProtectionProfile
     public string Icon { get; set; } = "";
 
     public bool IsEncrypted { get; set; }
+
+    /// <summary>When true, what is directly inside the Downloads folder (never the folder itself) is
+    /// protected together with this profile's targets.</summary>
+    public bool IsIncludeDownloadsContents { get; set; }
     public List<EncryptionTarget> EncryptionTargets { get; set; } = new();
     public Dictionary<BrowserType, string?> BrowserProfileSelections { get; set; } = new();
 }

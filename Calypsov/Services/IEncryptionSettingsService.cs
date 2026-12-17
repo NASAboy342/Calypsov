@@ -49,7 +49,8 @@ public interface IEncryptionSettingsService
     /// until protection is turned off.</summary>
     bool SetIsEncryptAppSettingEnabled(bool enabled);
 
-    /// <summary>Whether what is inside the Downloads folder is protected too. The folder itself is
+    /// <summary>Whether what is inside the Downloads folder is protected too, for the current
+    /// profile (each profile has its own value; a new profile starts off). The folder itself is
     /// never deleted (the operating system does not allow it); its files and folders are picked up
     /// each time protection is turned on, so new downloads are included.</summary>
     DownloadsSetting GetDownloadsSetting();

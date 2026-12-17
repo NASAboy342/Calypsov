@@ -76,6 +76,34 @@ test('protecting removes what is inside Downloads, keeps the folder, locks the s
   await expect(page.getByTestId(switchTestId)).toBeEnabled()
 })
 
+test('the dashboard shows the setting, and each profile keeps its own value', async ({ page, request }) => {
+  const defaultProfileId = (await (await request.get('/api/profiles')).json()).currentProfileId
+  const second = await (await request.post('/api/profiles', { data: { name: 'Second', color: 'violet', icon: 'code' } })).json()
+  try {
+    await page.goto('/#/settings')
+    await page.reload()
+    await expect(page.getByTestId(switchTestId)).toHaveAttribute('aria-checked', 'false')
+    await page.getByTestId(switchTestId).click()
+    await expect(page.getByTestId(switchTestId)).toHaveAttribute('aria-checked', 'true')
+
+    // Navigate inside the app (no reload): the dashboard must follow the setting at once.
+    await page.getByRole('link', { name: 'Home' }).click()
+    await expect(page.getByTestId('dashboard-downloads-status')).toHaveText('On')
+
+    // Switch to the other profile inside the app: its own value (off) shows up.
+    await page.getByRole('button', { name: 'Second' }).click()
+    await page.getByRole('button', { name: 'Default' }).click()
+    await expect(page.getByTestId('dashboard-downloads-status')).toHaveText('Off')
+
+    await page.getByRole('button', { name: 'Default' }).first().click()
+    await page.getByRole('button', { name: 'Second' }).last().click()
+    await expect(page.getByTestId('dashboard-downloads-status')).toHaveText('On')
+  } finally {
+    await request.post(`/api/profiles/${defaultProfileId}/switch`)
+    await request.delete(`/api/profiles/${second.id}`)
+  }
+})
+
 test('settings and home still load without console errors or failed API calls', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (error) => problems.push(error.message))

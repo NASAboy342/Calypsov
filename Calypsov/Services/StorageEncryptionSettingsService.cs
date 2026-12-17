@@ -283,7 +283,7 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
     {
         lock (_lock)
         {
-            return new DownloadsSetting(GetAppSetting().IsIncludeDownloadsContents);
+            return new DownloadsSetting(GetCurrentProfile().IsIncludeDownloadsContents);
         }
     }
 
@@ -292,11 +292,11 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
         EnsureNotCurrentlyToggling();
         lock (_lock)
         {
-            var appSetting = GetAppSetting();
-            EnsureNotEncrypted(GetCurrentProfile());
-            appSetting.IsIncludeDownloadsContents = isIncludeDownloadsContents;
+            var currentProfile = GetCurrentProfile();
+            EnsureNotEncrypted(currentProfile);
+            currentProfile.IsIncludeDownloadsContents = isIncludeDownloadsContents;
             SaveAppSetting();
-            return new DownloadsSetting(appSetting.IsIncludeDownloadsContents);
+            return new DownloadsSetting(currentProfile.IsIncludeDownloadsContents);
         }
     }
 
@@ -695,7 +695,7 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
     /// </summary>
     private void AddDownloadsContentsToTargets(List<string> filesToEncryp, List<string> foldersToEncryp)
     {
-        if (!GetAppSetting().IsIncludeDownloadsContents)
+        if (!GetCurrentProfile().IsIncludeDownloadsContents)
             return;
 
         foreach (var downloadsFolderPath in _downloadsFolderService.GetFolderPaths())

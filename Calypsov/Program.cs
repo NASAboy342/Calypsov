@@ -104,9 +104,12 @@ class Program
             // Resize to a percentage of the main monitor work area
             //.Resize(50, 50, "%")
             .SetUseOsDefaultSize(false)
+            // The size the window returns to when the user un-maximises it.
             .SetSize(new Size(1200, 800))
             // Center window in the middle of the screen
             .Center()
+            // Factory standard: every desktop app opens maximised.
+            .SetMaximized(true)
             // Users can resize windows by default.
             // Let's make this one fixed instead.
             .SetResizable(true)

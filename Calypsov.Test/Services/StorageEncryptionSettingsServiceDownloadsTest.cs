@@ -65,7 +65,39 @@ public class StorageEncryptionSettingsServiceDownloadsTest
 
         Assert.That(result.IsIncludeDownloadsContents, Is.True);
         Assert.That(serviceUnderTest.GetDownloadsSetting().IsIncludeDownloadsContents, Is.True);
-        Assert.That(_savedAppSetting!.IsIncludeDownloadsContents, Is.True);
+        Assert.That(_savedAppSetting!.Profiles.Single().IsIncludeDownloadsContents, Is.True);
+    }
+
+    [Test]
+    public void SetDownloadsSetting_TwoProfiles_EachKeepsItsOwnValue()
+    {
+        var serviceUnderTest = CreateServiceUnderTest();
+        var firstProfileId = serviceUnderTest.GetCurrentProfileId();
+        serviceUnderTest.SetDownloadsSetting(true);
+
+        serviceUnderTest.CreateProfile("Second", "violet", "code");
+
+        Assert.That(serviceUnderTest.GetDownloadsSetting().IsIncludeDownloadsContents, Is.False, "a new profile starts off");
+        serviceUnderTest.SwitchProfile(firstProfileId);
+        Assert.That(serviceUnderTest.GetDownloadsSetting().IsIncludeDownloadsContents, Is.True);
+    }
+
+    [Test]
+    public void ToggleEncryption_OnlyTheCurrentProfilesDownloadsSettingCounts()
+    {
+        var serviceUnderTest = CreateServiceUnderTest();
+        var firstProfileId = serviceUnderTest.GetCurrentProfileId();
+        var filePath = WriteDownloadsFile("report.txt");
+        serviceUnderTest.SetDownloadsSetting(true);
+        serviceUnderTest.CreateProfile("Second", "violet", "code");
+
+        serviceUnderTest.ToggleEncryption();
+        Assert.That(File.Exists(filePath), Is.True, "second profile has the setting off");
+
+        serviceUnderTest.ToggleEncryption();
+        serviceUnderTest.SwitchProfile(firstProfileId);
+        serviceUnderTest.ToggleEncryption();
+        Assert.That(File.Exists(filePath), Is.False, "first profile has the setting on");
     }
 
     [Test]

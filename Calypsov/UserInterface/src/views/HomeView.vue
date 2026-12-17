@@ -4,11 +4,13 @@ import { RouterLink } from 'vue-router'
 import { useEncryptionStore } from '@/stores/encryption'
 import { useTargetsStore } from '@/stores/targets'
 import { useZipSettingsStore } from '@/stores/zipSettings'
+import { useDownloadsSettingStore } from '@/stores/downloadsSetting'
 import { useBrowserProfilesStore } from '@/stores/browserProfiles'
 import EncryptionProgressBar from '@/components/EncryptionProgressBar.vue'
 import SettingsSection from '@/components/SettingsSection.vue'
 import IconFolder from '@/components/icons/IconFolder.vue'
 import IconFile from '@/components/icons/IconFile.vue'
+import IconFolderOpen from '@/components/icons/IconFolderOpen.vue'
 import IconLayers from '@/components/icons/IconLayers.vue'
 import IconBolt from '@/components/icons/IconBolt.vue'
 import IconLock from '@/components/icons/IconLock.vue'
@@ -17,6 +19,7 @@ import IconGlobe from '@/components/icons/IconGlobe.vue'
 const encryption = useEncryptionStore()
 const targets = useTargetsStore()
 const zipSettings = useZipSettingsStore()
+const downloadsSetting = useDownloadsSettingStore()
 const browserProfiles = useBrowserProfilesStore()
 
 const connectedBrowserCount = computed(
@@ -325,6 +328,31 @@ const statusDescription = computed(() => {
               "
             >
               {{ zipSettings.isEncryptZippedFile ? 'On' : 'Off' }}
+            </span>
+          </RouterLink>
+
+          <RouterLink
+            to="/settings"
+            data-testid="dashboard-downloads-row"
+            class="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors first:pt-1 last:pb-1 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-teal-400/40 focus-visible:outline-none"
+          >
+            <span class="flex items-center gap-2.5 text-sm text-neutral-300">
+              <IconFolderOpen
+                class="h-4 w-4 shrink-0"
+                :class="downloadsSetting.isIncludeDownloadsContents ? 'text-teal-300' : 'text-neutral-600'"
+              />
+              Downloads Folder
+            </span>
+            <span
+              data-testid="dashboard-downloads-status"
+              class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+              :class="
+                downloadsSetting.isIncludeDownloadsContents
+                  ? 'bg-teal-400/10 text-teal-300'
+                  : 'bg-white/5 text-neutral-500'
+              "
+            >
+              {{ downloadsSetting.isIncludeDownloadsContents ? 'On' : 'Off' }}
             </span>
           </RouterLink>
 
