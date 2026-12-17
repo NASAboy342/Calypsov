@@ -90,6 +90,21 @@ export function updateZipSettings(settings: ZipSettings) {
   })
 }
 
+export interface DownloadsSetting {
+  isIncludeDownloadsContents: boolean
+}
+
+export function getDownloadsSetting() {
+  return requestJson<DownloadsSetting>(`${BASE_URL}/downloads-setting`)
+}
+
+export function updateDownloadsSetting(isIncludeDownloadsContents: boolean) {
+  return requestJson<DownloadsSetting>(`${BASE_URL}/downloads-setting`, {
+    method: 'PUT',
+    body: JSON.stringify({ isIncludeDownloadsContents }),
+  })
+}
+
 export function getAppSettingEncryption() {
   return requestJson<AppSettingEncryption>(`${BASE_URL}/app-setting-encryption`)
 }

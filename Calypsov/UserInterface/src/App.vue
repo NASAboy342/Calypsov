@@ -6,6 +6,7 @@ import IconAlertTriangle from '@/components/icons/IconAlertTriangle.vue'
 import { useEncryptionStore } from '@/stores/encryption'
 import { useTargetsStore } from '@/stores/targets'
 import { useZipSettingsStore } from '@/stores/zipSettings'
+import { useDownloadsSettingStore } from '@/stores/downloadsSetting'
 import { useBrowserProfilesStore } from '@/stores/browserProfiles'
 import { useLogSettingsStore } from '@/stores/logSettings'
 import { useAppSettingEncryptionStore } from '@/stores/appSettingEncryption'
@@ -15,6 +16,7 @@ import { BrowserType } from '@/services/browsersApi'
 const encryption = useEncryptionStore()
 const targets = useTargetsStore()
 const zipSettings = useZipSettingsStore()
+const downloadsSetting = useDownloadsSettingStore()
 const browserProfiles = useBrowserProfilesStore()
 const logSettings = useLogSettingsStore()
 const appSettingEncryption = useAppSettingEncryptionStore()
@@ -24,6 +26,7 @@ onMounted(() => {
   encryption.fetchStatus()
   targets.fetchTargets()
   zipSettings.fetchZipSettings()
+  downloadsSetting.fetchDownloadsSetting()
   logSettings.fetchLogSetting()
   appSettingEncryption.fetchAppSettingEncryption()
   // Fetched here (not lazily in BrowserProfileCard alone) so the Home dashboard's

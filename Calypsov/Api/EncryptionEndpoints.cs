@@ -44,6 +44,12 @@ public static class EncryptionEndpoints
         group.MapPut("/zip-settings", (UpdateZipSettingsRequest request) =>
             EndpointHelpers.Try(() => Results.Ok(settings.SetZipSettings(request.IsUseTurboZip, request.IsEncryptZippedFile))));
 
+        group.MapGet("/downloads-setting", () =>
+            EndpointHelpers.Try(() => Results.Ok(settings.GetDownloadsSetting())));
+
+        group.MapPut("/downloads-setting", (UpdateDownloadsSettingRequest request) =>
+            EndpointHelpers.Try(() => Results.Ok(settings.SetDownloadsSetting(request.IsIncludeDownloadsContents))));
+
         group.MapGet("/app-setting-encryption", () =>
             EndpointHelpers.Try(() => Results.Ok(new AppSettingEncryptionResponse(settings.GetIsEncryptAppSettingEnabled()))));
 

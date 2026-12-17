@@ -48,6 +48,7 @@ class Program
         // services.AddSingleton<IEncryptionSettingsService, MemoryEncryptionSettingsService>();
 
         services.AddSingleton<IBrowserProfileService, StorageBrowserProfileService>();
+        services.AddSingleton<IDownloadsFolderService>(_ => new DownloadsFolderService(DownloadsFolderService.GetDefaultDownloadsFolderPath()));
 
         services.AddSingleton<ILogService, LogService>();
 

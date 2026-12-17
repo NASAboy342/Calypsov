@@ -7,6 +7,7 @@ namespace Calypsov.Services;
 public sealed class MemoryEncryptionSettingsService : IEncryptionSettingsService
 {
     private const string ZipSettingsCacheKey = "encryption:zipSettings";
+    private const string DownloadsSettingCacheKey = "encryption:downloadsSetting";
     private const string IsRecordLogCacheKey = "encryption:isRecordLog";
     private const string IsEncryptAppSettingCacheKey = "encryption:isEncryptAppSetting";
     private const string ProfilesCacheKey = "encryption:profiles";
@@ -102,6 +103,19 @@ public sealed class MemoryEncryptionSettingsService : IEncryptionSettingsService
             var settings = new ZipSettings(isUseTurboZip, isEncryptZippedFile);
             _cache.Set(ZipSettingsCacheKey, settings);
             return settings;
+        }
+    }
+
+    public DownloadsSetting GetDownloadsSetting() =>
+        new(_cache.Get<bool?>(DownloadsSettingCacheKey) ?? false);
+
+    public DownloadsSetting SetDownloadsSetting(bool isIncludeDownloadsContents)
+    {
+        EnsureSettingsAreChangeable();
+        lock (_lock)
+        {
+            _cache.Set(DownloadsSettingCacheKey, isIncludeDownloadsContents);
+            return new DownloadsSetting(isIncludeDownloadsContents);
         }
     }
 

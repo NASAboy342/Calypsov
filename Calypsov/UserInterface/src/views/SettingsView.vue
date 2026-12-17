@@ -16,6 +16,7 @@ import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import Checkbox from '@/components/Checkbox.vue'
 import { useZipSettingsStore } from '@/stores/zipSettings'
+import { useDownloadsSettingStore } from '@/stores/downloadsSetting'
 import { useLogSettingsStore } from '@/stores/logSettings'
 import { useAppSettingEncryptionStore } from '@/stores/appSettingEncryption'
 import { useAppUpdateStore } from '@/stores/appUpdate'
@@ -23,6 +24,7 @@ import { fuzzyMatch } from '@/utils/fuzzyMatch'
 
 const targets = useTargetsStore()
 const zipSettings = useZipSettingsStore()
+const downloadsSetting = useDownloadsSettingStore()
 const logSettings = useLogSettingsStore()
 const appSettingEncryption = useAppSettingEncryptionStore()
 const appUpdate = useAppUpdateStore()
@@ -553,6 +555,37 @@ async function handleBrowse() {
 
         <p v-if="zipSettings.error" class="mt-3 text-xs text-red-400">{{ zipSettings.error }}</p>
         <p v-if="appSettingEncryption.error" class="mt-3 text-xs text-red-400">{{ appSettingEncryption.error }}</p>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Downloads Folder"
+        description="macOS doesn't let the app remove the Downloads folder itself, but it can protect everything inside it."
+        storage-key="downloads-folder"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <IconFolderOpen class="mt-0.5 h-5 w-5 shrink-0 text-teal-300" aria-hidden="true" />
+            <div>
+              <p class="text-sm font-semibold text-neutral-100">Protect what's inside Downloads</p>
+              <p class="mt-1 max-w-lg text-xs text-neutral-500">
+                When on, every file and folder directly inside your Downloads folder is protected
+                together with your other items, and restored when you turn protection off. The
+                Downloads folder itself stays in place. Whatever is in it at the moment you turn
+                protection on is included, so new downloads are covered too. Downloads still in
+                progress and system files like .DS_Store are left alone.
+              </p>
+            </div>
+          </div>
+          <ToggleSwitch
+            :model-value="downloadsSetting.isIncludeDownloadsContents"
+            :disabled="downloadsSetting.saving || isLocked"
+            aria-label="Toggle protecting Downloads folder contents"
+            data-testid="toggle-downloads-contents"
+            @update:model-value="downloadsSetting.setIncludeDownloadsContents"
+          />
+        </div>
+
+        <p v-if="downloadsSetting.error" class="mt-3 text-xs text-red-400">{{ downloadsSetting.error }}</p>
       </SettingsSection>
 
       <SettingsSection

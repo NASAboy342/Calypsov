@@ -49,6 +49,16 @@ public interface IEncryptionSettingsService
     /// until protection is turned off.</summary>
     bool SetIsEncryptAppSettingEnabled(bool enabled);
 
+    /// <summary>Whether what is inside the Downloads folder is protected too. The folder itself is
+    /// never deleted (the operating system does not allow it); its files and folders are picked up
+    /// each time protection is turned on, so new downloads are included.</summary>
+    DownloadsSetting GetDownloadsSetting();
+
+    /// <summary>Throws <see cref="InvalidOperationException"/> if files are currently protected
+    /// (already encrypted, or an encrypt/decrypt run is in progress) — settings can't be changed
+    /// until protection is turned off.</summary>
+    DownloadsSetting SetDownloadsSetting(bool isIncludeDownloadsContents);
+
     /// <summary>A snapshot of the current (or last) encrypt/decrypt run, safe to poll frequently
     /// while <see cref="ToggleEncryption"/> is in flight on another request.</summary>
     EncryptionProgress GetProgress();

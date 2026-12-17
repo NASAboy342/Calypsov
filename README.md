@@ -26,6 +26,7 @@ Everything happens locally. There's no server, no account, and no cloud sync —
 - **One-click protection toggle** — turn protection on or off from a single dial on the Home screen. Configured folders/files are zipped and the originals removed; turning it back off restores everything exactly as it was.
 - **Protection Profiles** — keep separate configurations for different contexts (e.g. "Personal" and "Work") and switch between them instantly from the sidebar or the Profile Settings page. Each profile has its own folders, files, and browser-profile selections.
 - **Folders, files, and browser profiles** — protect whole folders, individual files, and even a selected Edge/Chrome profile's data (bookmarks, saved logins, etc.) in one sweep.
+- **Protect what is inside Downloads** — macOS won't let an app remove the Downloads folder itself, so Settings → Downloads Folder has a switch that protects everything *inside* it instead (files and folders, picked up each time you turn protection on; unfinished downloads and system files are skipped).
 - **Turbo Zip** — splits large batches of folders across multiple CPU cores for noticeably faster protection once you've configured 20+ folders.
 - **Optional zip &amp; settings encryption** — add an extra layer of protection to the zipped archive itself, and keep your configured list of protected paths hidden from anyone else using your computer.
 - **Activity log** — see exactly what the app has done, with a searchable log viewer for troubleshooting.
@@ -72,6 +73,21 @@ dotnet run
 ```
 
 In debug builds, the app's native window loads the Vite dev server directly, so frontend changes hot-reload while you work.
+
+### Testing
+
+```bash
+# Backend unit tests (temp folders only)
+dotnet test Calypsov.Test
+
+# UI tests: run the backend and the dev server on THROWAWAY data, never on your real settings
+mkdir -p /tmp/calypsov-test/Downloads /tmp/calypsov-test/data
+HOME=/tmp/calypsov-test CALYPSOV_DATA_FOLDER=/tmp/calypsov-test/data dotnet run --project Calypsov   # terminal 1
+cd Calypsov/UserInterface && npm run dev                                                              # terminal 2
+CALYPSOV_TEST_HOME=/tmp/calypsov-test npx playwright test                                             # terminal 3
+```
+
+The UI tests protect and restore files, so they abort unless the backend's settings are fresh.
 
 ### Project structure
 

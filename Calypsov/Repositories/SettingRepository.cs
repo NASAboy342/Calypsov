@@ -150,11 +150,19 @@ public class SettingRepository : ISettingRepository
         }
     }
 
+    /// <summary>Set this environment variable to a disposable folder to run the app (and its UI tests)
+    /// on throwaway settings. Overriding HOME is not enough: on macOS .NET finds the app-data folder
+    /// through the user database, not through HOME.</summary>
+    public const string DataFolderEnvironmentVariable = "CALYPSOV_DATA_FOLDER";
+
     public string GetAppDataFolder()
     {
         var appFolderName = "Calypsov";
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var appDirectory = Path.Combine(appData, appFolderName);
+        var overrideFolder = Environment.GetEnvironmentVariable(DataFolderEnvironmentVariable);
+        var appData = string.IsNullOrWhiteSpace(overrideFolder)
+            ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+            : overrideFolder;
+        var appDirectory = string.IsNullOrWhiteSpace(overrideFolder) ? Path.Combine(appData, appFolderName) : appData;
         IfFolderNotExistCreateOne(appDirectory);
         return appDirectory;
     }

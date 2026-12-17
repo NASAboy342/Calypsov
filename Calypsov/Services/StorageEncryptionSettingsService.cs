@@ -36,6 +36,7 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
     private readonly string _encryptedFoldersFileName = "CalypsovFolders.zip";
     private readonly string _encryptedFilesFileName = "CalypsovFiles.zip";
     private readonly IBrowserProfileService _browserProfileService;
+    private readonly IDownloadsFolderService _downloadsFolderService;
 
     // Guards _progress only — deliberately separate from _lock, which is held for the entire
     // duration of ToggleEncryption(). If GetProgress() shared that lock, every progress poll
@@ -53,10 +54,11 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
     // must never wait on _lock, which ToggleEncryption() holds for the whole run).
     private CancellationTokenSource? _cancelSource;
 
-    public StorageEncryptionSettingsService(ISettingRepository settingRepository, IBrowserProfileService browserProfileService)
+    public StorageEncryptionSettingsService(ISettingRepository settingRepository, IBrowserProfileService browserProfileService, IDownloadsFolderService downloadsFolderService)
     {
         _settingRepository = settingRepository;
         _browserProfileService = browserProfileService;
+        _downloadsFolderService = downloadsFolderService;
     }
 
     /// <summary>
@@ -277,6 +279,27 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
         }
     }
 
+    public DownloadsSetting GetDownloadsSetting()
+    {
+        lock (_lock)
+        {
+            return new DownloadsSetting(GetAppSetting().IsIncludeDownloadsContents);
+        }
+    }
+
+    public DownloadsSetting SetDownloadsSetting(bool isIncludeDownloadsContents)
+    {
+        EnsureNotCurrentlyToggling();
+        lock (_lock)
+        {
+            var appSetting = GetAppSetting();
+            EnsureNotEncrypted(GetCurrentProfile());
+            appSetting.IsIncludeDownloadsContents = isIncludeDownloadsContents;
+            SaveAppSetting();
+            return new DownloadsSetting(appSetting.IsIncludeDownloadsContents);
+        }
+    }
+
     public bool GetIsRecordLogEnabled()
     {
         lock (_lock)
@@ -486,6 +509,7 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
         var filesToEncryp = currentProfileTargets.Where(t => t.Category == EnumTargetCategory.File).Select(t => t.Path).ToList();
         var foldersToEncryp = currentProfileTargets.Where(t => t.Category == EnumTargetCategory.Folder).Select(t => t.Path).ToList();
         AddBrowserProfileFolderToFolderToEncryp(foldersToEncryp);
+        AddDownloadsContentsToTargets(filesToEncryp, foldersToEncryp);
 
         var totalFiles = filesToEncryp.Count(File.Exists)
             + foldersToEncryp.Where(Directory.Exists).Sum(f => Directory.GetFiles(f, "*", SearchOption.AllDirectories).Length);
@@ -661,6 +685,48 @@ public class StorageEncryptionSettingsService : IEncryptionSettingsService
         var nameWithoutExtension = Path.GetFileNameWithoutExtension(path);
         var partSegment = Path.GetExtension(nameWithoutExtension).TrimStart('.'); // "...part3" -> "part3"
         return int.TryParse(partSegment.Replace("part", ""), out var index) ? index : 0;
+    }
+
+    /// <summary>
+    /// When the Downloads setting is on, adds each file and folder directly inside Downloads (never
+    /// the Downloads folder itself) to this run. An entry already covered by a configured target is
+    /// skipped; a configured target that sits inside an entry is dropped, since the entry already
+    /// holds it — otherwise it would be zipped twice and its deletion would fail the second time.
+    /// </summary>
+    private void AddDownloadsContentsToTargets(List<string> filesToEncryp, List<string> foldersToEncryp)
+    {
+        if (!GetAppSetting().IsIncludeDownloadsContents)
+            return;
+
+        foreach (var downloadsFolderPath in _downloadsFolderService.GetFolderPaths())
+        {
+            if (IsSamePathOrInsideAnyFolder(downloadsFolderPath, foldersToEncryp))
+                continue;
+
+            foldersToEncryp.RemoveAll(existingFolderPath => IsSubFolder(downloadsFolderPath, existingFolderPath));
+            filesToEncryp.RemoveAll(existingFilePath => IsSubFolder(downloadsFolderPath, existingFilePath));
+            foldersToEncryp.Add(downloadsFolderPath);
+        }
+
+        foreach (var downloadsFilePath in _downloadsFolderService.GetFilePaths())
+        {
+            var isAlreadyListed = filesToEncryp.Any(existingFilePath => IsSamePath(existingFilePath, downloadsFilePath));
+            if (isAlreadyListed || IsSamePathOrInsideAnyFolder(downloadsFilePath, foldersToEncryp))
+                continue;
+
+            filesToEncryp.Add(downloadsFilePath);
+        }
+    }
+
+    private bool IsSamePathOrInsideAnyFolder(string path, List<string> folderPaths)
+    {
+        return folderPaths.Any(folderPath => IsSamePath(folderPath, path) || IsSubFolder(folderPath, path));
+    }
+
+    private static bool IsSamePath(string firstPath, string secondPath)
+    {
+        return Path.GetFullPath(firstPath).TrimEnd(Path.DirectorySeparatorChar)
+            .Equals(Path.GetFullPath(secondPath).TrimEnd(Path.DirectorySeparatorChar), StringComparison.Ordinal);
     }
 
     private void AddBrowserProfileFolderToFolderToEncryp(List<string> foldersToEncryp)
